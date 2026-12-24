@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <!-- Top Strap -->
+  <rect x="226" y="80" width="60" height="90" rx="8" fill="#CBD5E1"/>
+  <!-- Headset Body Shell Shadow -->
+  <rect x="76" y="160" width="360" height="210" rx="90" fill="#334155"/>
+  <!-- Headset Front Visor Face -->
+  <rect x="86" y="170" width="340" height="190" rx="85" fill="#F8FAFC"/>
+  <rect x="96" y="180" width="320" height="170" rx="75" fill="#FFFFFF"/>
+  <!-- Meta / Oculus Wordmark subtle -->
+  <text x="256" y="224" font-family="-apple-system, sans-serif" font-size="20" font-weight="600" fill="#94A3B8" text-anchor="middle" letter-spacing="4">oculus</text>
+  <!-- Tracking Sensors (Cameras) -->
+  <circle cx="140" cy="235" r="9" fill="#1E293B"/>
+  <circle cx="140" cy="235" r="4" fill="#38BDF8"/>
+  <circle cx="372" cy="235" r="9" fill="#1E293B"/>
+  <circle cx="372" cy="235" r="4" fill="#38BDF8"/>
+  <circle cx="170" cy="330" r="9" fill="#1E293B"/>
+  <circle cx="170" cy="330" r="4" fill="#38BDF8"/>
+  <circle cx="342" cy="330" r="9" fill="#1E293B"/>
+  <circle cx="342" cy="330" r="4" fill="#38BDF8"/>
+  <!-- Side Hinges -->
+  <rect x="64" y="225" width="22" height="60" rx="6" fill="#94A3B8"/>
+  <rect x="426" y="225" width="22" height="60" rx="6" fill="#94A3B8"/>
+</svg>

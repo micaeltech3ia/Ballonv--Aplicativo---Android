@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "685301555100",
+    "project_id": "ballon-vr",
+    "storage_bucket": "ballon-vr.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:685301555100:android:f261b974ac25ec56c6b259",
+        "android_client_info": {
+          "package_name": "com.balloon.vr"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCz1ZWjZPjAD9vGB1DkesedMd-A_dIss08"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:685301555100:android:bf52a89be65ace96c6b259",
+        "android_client_info": {
+          "package_name": "com.balloonvr.send"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCz1ZWjZPjAD9vGB1DkesedMd-A_dIss08"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

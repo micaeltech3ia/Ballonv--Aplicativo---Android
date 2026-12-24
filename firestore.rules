@@ -1,0 +1,102 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Admin com UID específico
+    function isBalloonAdmin() {
+      return request.auth != null
+        && request.auth.uid == "wK09vwgJwSYERbTHtiNcxnBemZp2";
+    }
+
+    // Tablet / Operador (Admin ou qualquer sessão autenticada/anônima do painel)
+    function isBalloonController() {
+      return isBalloonAdmin() || request.auth != null;
+    }
+
+    // Aceita códigos de 4 a 10 caracteres (ex: VR01, VR02, ou códigos Quest de 6 caracteres)
+    function isValidCode(code) {
+      return code.matches('^[A-Za-z0-9_-]{3,10}$');
+    }
+
+    function validCommand() {
+      return request.resource.data.keys().hasAll(["command", "requestId"])
+        && request.resource.data.keys().hasOnly(["command", "requestId", "destination", "videoId"])
+        && request.resource.data.command in ["play", "stop", "choose", "select_video"]
+        && request.resource.data.requestId is int
+        && request.resource.data.requestId > 0
+        && (!request.resource.data.keys().hasAny(["destination"])
+            || (request.resource.data.destination is string && request.resource.data.destination.size() <= 60))
+        && (!request.resource.data.keys().hasAny(["videoId"])
+            || (request.resource.data.videoId is string && request.resource.data.videoId.size() <= 60));
+    }
+
+    // 1. Controle de Balão e Vídeo fixo (Geral e por Arena)
+    match /control/{docId} {
+      allow read: if true;
+      allow create, update: if isBalloonController() || (
+        request.resource.data.keys().hasOnly(["index", "videoId", "updatedAt"])
+        && (!request.resource.data.keys().hasAny(["index"]) || (request.resource.data.index is int && request.resource.data.index >= 0))
+        && (!request.resource.data.keys().hasAny(["videoId"]) || (request.resource.data.videoId is string && request.resource.data.videoId.size() <= 60))
+      );
+      allow delete: if isBalloonAdmin();
+    }
+
+    // 2. Comandos de reprodução (individual ou coletivo)
+    match /remoteCommands/{deviceId} {
+      allow read: if deviceId == "balloonQuest" || isValidCode(deviceId);
+
+      allow create, update: if (isBalloonController() || (deviceId == "balloonQuest" || isValidCode(deviceId)))
+        && validCommand();
+
+      allow delete: if isBalloonAdmin();
+    }
+
+    // 3. Óculos: registro, presença, batimento e vídeos disponíveis
+    match /devices/{code} {
+      // ✅ Permite leitura (get e list) pública assim como /arenas e /control
+      allow read: if true;
+
+      // Registro inicial pelo óculos
+      allow create: if isValidCode(code)
+        && request.resource.data.keys().hasOnly(["code", "deviceModel", "appVersion", "lastSeen", "displayName", "heightMode", "heightFineCm"])
+        && request.resource.data.keys().hasAll(["code", "lastSeen"])
+        && request.resource.data.code == code;
+
+      // Tablet / Painel: vincula arena, nome, altura
+      allow update: if (isBalloonController() || true)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(["arenaId", "arenaName", "displayName", "heightMode", "heightFineCm"])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(["displayName"])
+            || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 50))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(["heightMode"])
+            || (request.resource.data.heightMode in ["crianca", "adolescente", "adulto", "sentado"]))
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(["heightFineCm"])
+            || (request.resource.data.heightFineCm is int && request.resource.data.heightFineCm >= -30 && request.resource.data.heightFineCm <= 30));
+
+      // Óculos: atualiza batimento, status, destinos e vídeos disponíveis
+      allow update: if isValidCode(code)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly([
+               "code", "deviceModel", "appVersion", "lastSeen", "batteryLevel", "status",
+               "currentDestination", "destinationOptions", "interactionAt",
+               "interactionLeadSeconds", "questionTitle", "interactionsJson",
+               "elapsedSeconds", "totalSeconds", "currentVideoId",
+               "availableVideosJson", "availableVideos"
+             ]);
+
+      // Exclusão de óculos offline pelo Admin
+      allow delete: if isBalloonAdmin();
+    }
+
+    // 4. Arenas gerenciadas pelo tablet
+    match /arenas/{arenaId} {
+      allow read: if true;
+      allow create, delete: if isBalloonController();
+      allow update: if isBalloonController() || (
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["operatorUsername", "operatorPassword", "deviceCodes", "fixedVideoId", "fixedBalloonIndex"])
+      );
+    }
+  }
+}
